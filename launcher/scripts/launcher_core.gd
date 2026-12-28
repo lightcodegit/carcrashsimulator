@@ -139,6 +139,14 @@ static func _remove_tree(path: String) -> void:
 static func tag_newer(a: String, b: String) -> bool:
 	var pa := _tag_parts(a)
 	var pb := _tag_parts(b)
+	# Не распознавшийся тег никогда не старше валидного: оба пустых — порядок
+	# Stabil, один пустой — проигрывает любому числовому.
+	if pa.is_empty() and pb.is_empty():
+		return false
+	if pa.is_empty():
+		return false
+	if pb.is_empty():
+		return true
 	for i in maxi(pa.size(), pb.size()):
 		var na := pa[i] if i < pa.size() else 0
 		var nb := pb[i] if i < pb.size() else 0
@@ -150,6 +158,10 @@ static func _tag_parts(tag: String) -> PackedInt32Array:
 	var clean := tag.trim_prefix("v").trim_prefix("V")
 	var parts := PackedInt32Array()
 	for chunk in clean.split("."):
+		# "abc".to_int() в Godot даёт 0, поэтому нечисловой кусок делает весь
+		# тег невалидным — иначе v0.1.abc сравнился бы с v0.1.0.
+		if chunk.is_empty() or not chunk.is_valid_int():
+			return PackedInt32Array()
 		parts.append(chunk.to_int())
 	return parts
 

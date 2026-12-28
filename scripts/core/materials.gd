@@ -57,7 +57,9 @@ static func stock_paint_color(model: String) -> Color:
 	if _stock_colors.has(model): return _stock_colors[model]
 	var cell := paint_cell(model)
 	if cell.x < 0: return Color.WHITE
-	var node: Node = (load(model) as PackedScene).instantiate()
+	var ps: PackedScene = load(model)
+	if ps == null: return Color.WHITE
+	var node: Node = ps.instantiate()
 	var mat := (node.get_node("body") as MeshInstance3D).mesh.surface_get_material(0) as StandardMaterial3D
 	var image := mat.albedo_texture.get_image()
 	if image.is_compressed(): image.decompress()

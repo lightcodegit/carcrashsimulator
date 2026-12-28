@@ -7,6 +7,12 @@ workflow refuses to publish a tag that does not match it.
 
 ## [Unreleased]
 
+### Fixed
+- Launcher: escape single quotes in the APPDATA path passed to the native Windows file/folder pickers, so a quote in the path cannot break out of the PowerShell command and run arbitrary code.
+- Launcher: refuse to install a downloaded release archive that is empty or unreadable before unpacking it.
+- Materials: guard `stock_paint_color` against a missing car model so a failed `load()` returns white paint instead of crashing at startup.
+- Launcher: malformed release tags no longer compare equal to `0.0.0`; non-numeric parts invalidate the tag and sort below real versions.
+
 ### Added
 
 ## [v0.1.6] - 2026-11-20

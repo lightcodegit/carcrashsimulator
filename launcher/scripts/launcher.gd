@@ -964,7 +964,9 @@ func _on_browse_source() -> void:
 	# Fallback: nothing on non-Windows for now.
 
 func _native_folder_picker() -> String:
-	var initial := _data_dir.replace("\\", "\\\\")
+	# Одиночная кавычка в APPDATA/USERPROFILE не должна ломать PowerShell-строку:
+	# удваиваем её, как требует экранирование внутри '...' в PowerShell.
+	var initial := _data_dir.replace("\\", "\\\\").replace("'", "''")
 	var ps := "Add-Type -AssemblyName System.Windows.Forms; " + \
 		"$d = New-Object System.Windows.Forms.FolderBrowserDialog; " + \
 		"$d.Description = 'Select the game source folder'; " + \
@@ -979,7 +981,9 @@ func _native_folder_picker() -> String:
 	return ""
 
 func _native_file_picker() -> String:
-	var initial := _data_dir.replace("\\", "\\\\")
+	# Одиночная кавычка в APPDATA/USERPROFILE не должна ломать PowerShell-строку:
+	# удваиваем её, как требует экранирование внутри '...' в PowerShell.
+	var initial := _data_dir.replace("\\", "\\\\").replace("'", "''")
 	var ps := (
 		"Add-Type -AssemblyName System.Windows.Forms; " +
 		"$d = New-Object System.Windows.Forms.OpenFileDialog; " +
@@ -1131,6 +1135,18 @@ func _on_download_completed(result: int, response_code: int, _headers: PackedStr
 	_refresh()
 	await get_tree().process_frame
 	var dest := LauncherCore.version_dir(_data_dir, _download_tag)
+	# Архив должен существовать и быть непустым, прежде чем мы полезем в него:
+	# нулевой файл или обрыв скачивания не должен сойти за установленную версию.
+	var zip_file := FileAccess.open(_download_zip, FileAccess.READ)
+	if zip_file == null or zip_file.get_length() == 0:
+		if zip_file != null:
+			zip_file.close()
+		_install_error = _t("Загруженный архив пуст или нечитаем ", "Downloaded archive is empty or unreadable ") + _download_tag
+		_cleanup_zip()
+		_extracting = false
+		_refresh()
+		return
+	zip_file.close()
 	if not LauncherCore.extract_zip(_download_zip, dest):
 		_extracting = false
 		_install_error = _t("Не удалось распаковать архив ", "Could not extract the archive ") + _download_tag

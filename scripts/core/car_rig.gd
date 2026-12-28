@@ -30,9 +30,6 @@ const STEER_MAX_DEG := 48.0        # полный угол передних ко
 # 13.4° лимузину; после второго подъёма вписывание за секунду на 200 км/ч даёт 49–51 м
 # сноса на всех трёх машинах (меряет h_steering).
 const STEER_MIN_R := 16.0
-const LAT_ACCEL_CAP := 26.0        # м/с²: потолок бокового ускорения в повороте (~2 g по замеру шин).
-# Ниже sqrt(CAP × STEER_MIN_R) = 20.4 м/с (73 км/ч) потолок и решает. Быстрее — угол
-# на 26 м/с² уже не находится, и держится нижняя граница: радиус STEER_MIN_R.
 const SLIP_BASE := 3.4             # сцепление шины при grip=8 (см. VehicleParams.grip)
 const SLIP_HANDBRAKE := 1.2        # сцепление задних колёс на ручнике — отсюда занос
 # HB_DECEL — запрос тормоза на заднюю ось ЦЕЛИКОМ (делится на её колёса через
@@ -428,7 +425,7 @@ func _drive(dt: float) -> void:
 	var sp := absf(vf)
 	# низ — по радиусу, а не по градусу: см. STEER_MIN_R
 	var min_lock := atan(_wheelbase / STEER_MIN_R)
-	if sp > 2.0: lock = clampf(atan(LAT_ACCEL_CAP * _wheelbase / (sp * sp)), min_lock, lock)
+	if sp > 2.0: lock = clampf(atan(params.lat_accel_cap * _wheelbase / (sp * sp)), min_lock, lock)
 	_steer = move_toward(_steer, lock * steer_in, deg_to_rad(params.steer_rate_deg) * dt)
 	chassis.steering = _steer
 	var side := v - forward() * vf

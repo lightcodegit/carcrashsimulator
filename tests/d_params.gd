@@ -32,9 +32,12 @@ func _initialize() -> void:
 		check(p.steer_rate_deg > 10.0 and p.grip > 1.0, "%s handling sane" % id)
 	check(VehicleDB.get_params("unknown") == null, "unknown id returns null")
 	check(by_id["sport"].vmax_kmh > by_id["sedan"].vmax_kmh, "sport is the fastest of ordinary cars")
-	# "Infinity car" is the only one without a spec-sheet ceiling: the torque curve
-	# in car_rig.gd is built as 1 - (v/vmax)^1.6, and with INF it never drops.
-	check(not is_finite(by_id["infinity"].vmax_kmh), "infinity has no speed ceiling")
+	# "Infinity car" has a very high, but finite ceiling: above ~1500 km/h the
+	# Godot physics engine starts producing artefacts (turbulence, two-wheel
+	# stand), so the spec-sheet "no ceiling" is replaced by a very high one.
+	# The torque curve 1 - (v/vmax)^1.6 still stays at ~1.0 up to very high
+	# speeds.
+	check(by_id["infinity"].vmax_kmh > 1000.0, "infinity has a very high speed ceiling")
 	check(by_id["infinity"].accel_max > by_id["sport"].accel_max, "infinity accelerates hardest")
 	check(is_finite(by_id["infinity"].brake_decel), "infinity still stops like a car")
 	check(by_id["sport"].accel_max > by_id["sedan"].accel_max, "sport accelerates harder")

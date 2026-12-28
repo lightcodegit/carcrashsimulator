@@ -8,6 +8,7 @@ extends Resource
 @export var brake_decel := 11.0     # м/с² предельного замедления: 1.0 g — то, что держат шины
 @export var steer_rate_deg := 190.0   # скорость набора угла передних колёс, °/с
 @export var grip := 8.0             # множитель сцепления шин (wheel_friction_slip)
+@export var lat_accel_cap := 26.0   # м/с² предельное боковое ускорение в повороте
 @export var suspension_stiffness := 120.0
 @export var damping_compression := 7.0
 @export var damping_relaxation := 9.0

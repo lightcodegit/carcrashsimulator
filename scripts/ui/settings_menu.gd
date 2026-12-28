@@ -38,6 +38,7 @@ const CHECKS := [
 	["screen_aa", "ЭКРАННОЕ СГЛАЖИВАНИЕ", 0],
 	["glow", "СВЕЧЕНИЕ ЯРКОГО", 0],
 	["show_fps", "СЧЁТЧИК КАДРОВ НА ЭКРАНЕ", 0],
+	["show_impact_zone", "ПОКАЗЫВАТЬ ЗОНУ УДАРА В ЛОГЕ", 0],
 	["debug_mode", "ОТЛАДОЧНЫЙ ОВЕРЛЕЙ (F2/F3)", 0],
 	["audio_enabled", "ЗВУК ВКЛЮЧЁН", 0],
 	["vibration_enabled", "ВИБРАЦИЯ ГЕЙМПАДА", 0],
@@ -69,7 +70,7 @@ const SLIDERS := [
 # Порядок секций вкладки ГРАФИКА: заголовок -> ключи строк из OPTIONS/CHECKS/SLIDERS.
 const VIDEO_SECTIONS := [
 	["ОКНО И КАДР", ["fullscreen", "vsync", "fps_limit", "scale", "msaa", "screen_aa",
-		"show_fps", "debug_mode"]],
+		"show_fps", "show_impact_zone", "debug_mode"]],
 	["СВЕТ И ТЕНИ", ["shadow_preset", "sun_soft", "ambient", "tonemap", "exposure", "tonemap_white"]],
 	["АТМОСФЕРА", ["fog", "fog_density", "fog_aerial", "fog_scatter"]],
 	["ЭФФЕКТЫ", ["glow", "glow_intensity", "glow_bloom", "ssao", "ssao_radius", "ssao_intensity", "ssil"]],

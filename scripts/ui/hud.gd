@@ -686,8 +686,15 @@ func impact_zone_label(zone: String) -> String:
 
 func log_impact(kmh: float, zone := "front") -> void:
 	var secs := (Time.get_ticks_msec() - _start_ms) / 1000
-	_log.push_front(I18n.fmt("%02d:%02d   %s   %3d КМ/Ч", [
-		secs / 60, secs % 60, I18n.t(impact_zone_label(zone)), int(kmh)]))
+	var zone_txt := ""
+	if Settings.show_impact_zone:
+		zone_txt = I18n.t(impact_zone_label(zone))
+	if zone_txt != "":
+		_log.push_front(I18n.fmt("%02d:%02d   %s   %3d КМ/Ч", [
+			secs / 60, secs % 60, zone_txt, int(kmh)]))
+	else:
+		_log.push_front(I18n.fmt("%02d:%02d   %3d КМ/Ч", [
+			secs / 60, secs % 60, int(kmh)]))
 	if _log.size() > 4: _log.resize(4)
 	for i in _log_lines.size():
 		_log_lines[i].text = _log[i] if i < _log.size() else ""

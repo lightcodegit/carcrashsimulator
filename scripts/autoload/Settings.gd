@@ -103,6 +103,8 @@ var show_fps := true
 # Отладочный оверлей: по умолчанию выключен, потому что сам меняет то, что меряет
 # (текст на экране — это отрисовка), и включать его нужно осознанно.
 var debug_mode := false
+# Показывать ли зону удара (лоб/борт/крыша/дно/хвост) в журнале ударов на HUD.
+var show_impact_zone := true
 var skid_life := 30.0             # 0 — полосы не исчезают, а только перезаписываются
 # расширенные пункты картинки
 var tonemap: int = 2
@@ -298,6 +300,7 @@ func values() -> Dictionary:
 		"ssao": ssao, "ssil": ssil, "fog": fog, "glow": glow,
 		"msaa": msaa, "screen_aa": screen_aa, "scale": scale, "show_fps": show_fps,
 		"debug_mode": debug_mode,
+		"show_impact_zone": show_impact_zone,
 		"skid_life": skid_life, "tonemap": tonemap, "exposure": exposure,
 		"tonemap_white": tonemap_white, "glow_intensity": glow_intensity, "glow_bloom": glow_bloom,
 		"fog_density": fog_density, "fog_aerial": fog_aerial, "fog_scatter": fog_scatter,

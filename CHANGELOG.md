@@ -12,6 +12,7 @@ workflow refuses to publish a tag that does not match it.
 - Launcher: refuse to install a downloaded release archive that is empty or unreadable before unpacking it.
 - Materials: guard `stock_paint_color` against a missing car model so a failed `load()` returns white paint instead of crashing at startup.
 - Launcher: malformed release tags no longer compare equal to `0.0.0`; non-numeric parts invalidate the tag and sort below real versions.
+- Drift: ESP отключается во время умышленного заноса (ручник выше 12 км/ч, затем газ + увод), чтобы занос не срывался движком и машину можно было ехать боком управляемо.
 
 ### Added
 

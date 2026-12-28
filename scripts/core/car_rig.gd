@@ -89,6 +89,8 @@ const RECENT_DECAY := 96.0         # км/ч за секунду
 const YAW_OFFSET := PI * 0.5       # VehicleBody3D едет носом в +Z (проверено), а проект живёт в «+X вперёд»
 const SKID_SLIDE_START := 0.18     # боковой увод, с которого резина начинает чертить
 const SKID_MIN_MS := 3.0           # медленнее — след не оставляем
+const DRIFT_MIN_SPEED_KMH := 12.0  # ниже — ручник не блокирует задние колёса как дрифт
+const DRIFT_HOLD_S := 0.6          # удержание заноса после отпускания ручника, с газом
 const SLIP_FULL := 0.45            # боковой увод, при котором шин уже не осталось
 
 var params: VehicleParams
@@ -123,6 +125,8 @@ var _skid: PackedFloat32Array = PackedFloat32Array()
 # скорости к продольной). Наружу отдаётся уже с учётом ручника: на ручнике увод
 # считается сорванным всегда, иначе индикатор сцепления показывал бы «держит».
 var slip := 0.0
+var _drifting := false             # игрок умышленно держит занос: ручник/газ + увод
+var _drift_hold := 0.0             # секунды удержания заноса после отпускания ручника
 # Реплей: физика на проигрывании заморожена, поэтому и рисуемый трансформ, и
 # скорость берутся из плеера, а не из состояния RigidBody. Включает это только
 # ReplayPlayer на время проигрывания; вне него обе ветки дают обычное поведение.
@@ -251,6 +255,8 @@ func respawn(tf: Transform3D) -> void:
 	# вместо REVERSE_LAG, а _hand_pedal даёт передней оси долю тормоза с первого кадра
 	_rev_lag = 0.0
 	_hand_pedal = 0.0
+	_drifting = false
+	_drift_hold = 0.0
 	# новый заезд — полный бак, и огонь в выхлопе должен погаснуть, а не мигать
 	nitro = params.nitro_capacity
 	if nitro_active:
@@ -289,6 +295,7 @@ func debug_snapshot() -> Dictionary:
 		"grounded": _grounded,
 		"pedal": _pedal,
 		"hand": _hand_pedal,
+		"drifting": _drifting,
 		"heading_deg": rad_to_deg(heading),
 		"contacts": contacts,
 		"skid": skid,
@@ -428,6 +435,18 @@ func _drive(dt: float) -> void:
 	var side := v - forward() * vf
 	side.y = 0.0
 	var slide := side.length() / maxf(2.0, absf(vf))
+	# Дрифт: умышленный занос — ручник на скорости выше порога, или газ + увод
+	# после отпускания ручника. В этом состоянии ESP не гасит рыскание, чтобы
+	# занос не срывался движком; ниже порога ручник тормозит как обычно.
+	var drift_speed := absf(vf) * 3.6 > DRIFT_MIN_SPEED_KMH
+	if hand and drift_speed:
+		_drifting = true
+		_drift_hold = DRIFT_HOLD_S
+	elif _drift_hold > 0.0:
+		_drift_hold = maxf(_drift_hold - dt, 0.0)
+		_drifting = throttle > 0.2 and slide > 0.2
+	else:
+		_drifting = false
 	_grounded = false
 	for i in _wheels.size():
 		var w := _wheels[i]
@@ -530,8 +549,9 @@ func _drive(dt: float) -> void:
 	# angular_velocity: запись скорости из _physics_process ломает подвеску.
 	slip = clampf(1.0 if hand else slide / SLIP_FULL, 0.0, 1.0)
 	var slide_esp := 0.0 if hand else slide
+	var esp_mul := 0.0 if _drifting else 1.0
 	if _grounded:
-		chassis.angular_damp = YAW_DAMP + ESP_DAMP * clampf((slide_esp - ESP_SLIDE_START) * 4.0, 0.0, 1.0)
+		chassis.angular_damp = YAW_DAMP + ESP_DAMP * clampf((slide_esp - ESP_SLIDE_START) * 4.0, 0.0, 1.0) * esp_mul
 	else:
 		# в воздухе вращение гасим сильнее: прыжок должен заканчиваться приземлением
 		# на четыре колеса, а не кульбитом и ударом об угол

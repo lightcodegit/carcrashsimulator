@@ -83,7 +83,6 @@ const SUSP_MAX_G := 6.0            # предел силы подвески в �
 const BUMP_GAP := 0.12             # м: ниже этого запаса упор уже не разгоняется
 const BUMP_SOFT := 1.5             # м/с: с такой вертикалью кузову разрешаем коснуться грани
 const BUMP_A := 45.0               # м/с²: потолок замедления падения (~4.6 g)
-const BUMP_K := 120.0              # 1/с²: сколько упор добирает, если кузов ушёл под грань
 const GRIP_REF := 8.0
 const RECENT_DECAY := 96.0         # км/ч за секунду
 const YAW_OFFSET := PI * 0.5       # VehicleBody3D едет носом в +Z (проверено), а проект живёт в «+X вперёд»
@@ -528,7 +527,7 @@ func _drive(dt: float) -> void:
 			if d_need >= maxf(worst, BUMP_GAP) and a > GRAVITY:
 				# пружина — только когда кузов УШЁЛ под грань, иначе она выталкивала бы
 				# машину, стоящую на склоне или у борта
-				var push := minf(a, BUMP_A) + BUMP_K * maxf(0.0, -worst)
+				var push := minf(a, BUMP_A)
 				chassis.apply_central_impulse(Vector3.UP * params.mass * minf(push, 2.0 * BUMP_A) * dt)
 	# Тормоз передней оси на ручнике. Отдавать его в колёсный brake — значит потерять его
 	# ровно там, где жалобнее всего: с зажатым W на переднем колесе есть тяга, а Godot не

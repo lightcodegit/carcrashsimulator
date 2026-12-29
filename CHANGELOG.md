@@ -7,6 +7,8 @@ workflow refuses to publish a tag that does not match it.
 
 ## [Unreleased]
 
+## [v0.2.0] - 2026-12-29
+
 ### Fixed
 - Launcher: escape single quotes in the APPDATA path passed to the native Windows file/folder pickers, so a quote in the path cannot break out of the PowerShell command and run arbitrary code.
 - Launcher: refuse to install a downloaded release archive that is empty or unreadable before unpacking it.

@@ -20,6 +20,12 @@ workflow refuses to publish a tag that does not match it.
 
 ### Added
 
+- In-game HUD style setting (SETTINGS → GRAPHICS → WINDOW AND FRAME → HUD
+  STYLE): a refreshed layout — telemetry as one bottom strip, the speedometer
+  at the bottom right, the lap timer as a pill at the top and a narrower crash
+  log — with flatter panels and a thinner dial. Switching applies live without
+  a restart, the classic arrangement stays selectable, and the new style is the
+  default for fresh profiles; the layout test now covers both styles.
 - Настройка «ПОКАЗЫВАТЬ ЗОНУ УДАРА В ЛОГЕ» (вкладка ОКНО И КАДР): при выключении журнал ударов на HUD показывает только время и скорость, без лоб/борт/крыша/дно/хвост.
 - Физика падения: убрана пружинная сила упора подвески, которая выталкивала машину вверх после касания земли и создавала эффект левитации при посадке.
 - Машина «Бесконечность»: потолок скорости заменён с бесконечности на очень высокое, но конечное значение (2000 км/ч) — выше ~1500 км/ч физика Godot начинает давать артефакты (турбулентность, вставание на два колеса). Добавлен параметр `lat_accel_cap` (м/с² бокового ускорения в повороте); для «Бесконечности» он поднят до 60.0, чтобы машина лучше поворачивала на скорости.

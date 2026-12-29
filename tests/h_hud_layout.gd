@@ -40,12 +40,20 @@ func check(cond: bool, msg: String) -> void:
 	if not cond: _fails += 1; print("FAIL: " + msg)
 
 func _ready() -> void:
-	# Два прогона: дизайн-размер с заводской ступенью и «4K-эквивалент»
-	# (3200×1800) со второй ступенью. На первой ступени fx() тождественен, и
-	# несмасштабированная внутренняя раскладка HUD совпадала с панелями —
-	# ступень 2 exposes it: подписи оставались в сырых пикселях, линии ложились
-	# поверх текста (issue #10). Поэтому геометрия обязана держаться на обеих.
-	await _pass(1600, 900, 0)
+	# Два стиля HUD (классика и новый), каждый — дизайн-размер с заводской
+	# ступенью и «4K-эквивалент» (3200×1800) со второй ступенью. На первой
+	# ступени fx() тождественен, и несмасштабированная внутренняя раскладка HUD
+	# совпадала с панелями — ступень 2 exposes it: подписи оставались в сырых
+	# пикселях, линии ложились поверх текста (issue #10). Поэтому геометрия
+	# обязана держаться на обеих ступенях и обоих стилях.
+	await _run_style(0, 1600, 900)
+	await _run_style(1, 1600, 900)
+	UiTheme.force_step(0)
+	print("ALL PASS" if _fails == 0 else "FAILS %d" % _fails)
+	get_tree().quit(0 if _fails == 0 else 1)
+
+func _run_style(style: int, w: int, h: int) -> void:
+	await _pass(w, h, 0, style)
 	# Снимок первой ступени: ключ — (номер панели, дизайн-смещение). Тексты
 	# меток динаминые (FPS, проценты), а дизайн-смещение стабильно и на второй
 	# ступени равно первому, делённому на два.
@@ -58,7 +66,7 @@ func _ready() -> void:
 		var n: int = int(deco_ordinal.get(d[0], 0))
 		deco_ordinal[d[0]] = n + 1
 		first_decos["%d|%d" % [d[0], n]] = d[1]
-	await _pass(3200, 1800, 2)
+	await _pass(w * 2, h * 2, 2, style)
 	# Инвариант ступени: каждый внутренний элемент панели (метка, линейка,
 	# полоса шкалы) обязан сместиться ровно в 2×. Прежняя раскладка держала
 	# метки в сырых пикселях, и на второй ступени панели удваивались, а текст —
@@ -66,26 +74,23 @@ func _ready() -> void:
 	# остаются нулями: 0 при любом шаге — корректный масштаб.
 	for l in _host_labels:
 		var f: Vector2 = first_labels.get("%d|%.1f_%.1f" % [l[0], l[1].x / 2.0, l[1].y / 2.0], Vector2(-1, -1))
-		check(f.x >= 0.0, "each label exists on both steps (offset %s unmatched)" % str(l[1]))
+		check(f.x >= 0.0, "style %d: each label exists on both steps (offset %s unmatched)" % [style, str(l[1])])
 		if f.x < 0.0: continue
 		var ok_x := f.x <= 0.5 or is_equal_approx(l[1].x / f.x, 2.0)
 		var ok_y := f.y <= 0.5 or is_equal_approx(l[1].y / f.y, 2.0)
-		check(ok_x and ok_y, "a label scales with the step (%s -> %s)" % [str(f), str(l[1])])
+		check(ok_x and ok_y, "style %d: a label scales with the step (%s -> %s)" % [style, str(f), str(l[1])])
 	deco_ordinal = {}
 	for d in _decos:
 		var n: int = int(deco_ordinal.get(d[0], 0))
 		deco_ordinal[d[0]] = n + 1
 		var f: Vector2 = first_decos.get("%d|%d" % [d[0], n], Vector2(-1, -1))
-		check(f.x >= 0.0, "a panel decoration exists on both steps")
+		check(f.x >= 0.0, "style %d: a panel decoration exists on both steps" % style)
 		if f.x < 0.0: continue
 		var ok_x := f.x <= 0.5 or is_equal_approx(d[1].x / f.x, 2.0)
 		var ok_y := f.y <= 0.5 or is_equal_approx(d[1].y / f.y, 2.0)
-		check(ok_x and ok_y, "a panel decoration scales with the step (%s -> %s)" % [str(f), str(d[1])])
-	UiTheme.force_step(0)
-	print("ALL PASS" if _fails == 0 else "FAILS %d" % _fails)
-	get_tree().quit(0 if _fails == 0 else 1)
+		check(ok_x and ok_y, "style %d: a panel decoration scales with the step (%s -> %s)" % [style, str(f), str(d[1])])
 
-func _pass(w: int, h: int, step: int) -> void:
+func _pass(w: int, h: int, step: int, style: int) -> void:
 	_panels.clear()
 	_decos.clear()
 	_host_labels.clear()
@@ -95,6 +100,7 @@ func _pass(w: int, h: int, step: int) -> void:
 	_texts = ""
 	get_window().size = Vector2i(w, h)
 	UiTheme.force_step(step)
+	Settings.hud_style = style
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var vis := get_viewport().get_visible_rect().size
@@ -111,7 +117,7 @@ func _pass(w: int, h: int, step: int) -> void:
 	for _i in 6:
 		await get_tree().process_frame
 	_walk(gm.hud)
-	var tag := "step %d @ %dx%d" % [step, w, h]
+	var tag := "style %d step %d @ %dx%d" % [style, step, w, h]
 	var cover := 0.0
 	for p in _panels:
 		cover += (p[0] as Rect2).get_area()
@@ -140,6 +146,21 @@ func _pass(w: int, h: int, step: int) -> void:
 	check(gm.hud._v_dents.text == str(gm.car.body.dent_count),
 		"%s: dents in the HUD = dents on the body (%s vs %d)" % [tag, gm.hud._v_dents.text, gm.car.body.dent_count])
 	check(gm.hud._v_dents.text != "0", "%s: the impact is visible in the HUD (%s)" % [tag, gm.hud._v_dents.text])
+	check(gm.hud._modern == (style == 1), "%s: the HUD built the requested style" % tag)
+	check(gm.hud._gauge.modern == (style == 1), "%s: the dial drew the requested style" % tag)
+	# Живое переключение стиля из настроек: дерево пересобирается на месте,
+	# а машина, показания и журнал переживают смену; обратно — тем же путём.
+	Settings.set_value("hud_style", 1 - style)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(gm.hud._modern == (style == 0), "%s: a live style switch rebuilds the HUD" % tag)
+	check(gm.hud._v_dents != null and gm.hud._v_dents.text == str(gm.car.body.dent_count),
+		"%s: dents survive the rebuild (%s vs %d)" % [tag, gm.hud._v_dents.text, gm.car.body.dent_count])
+	Settings.set_value("hud_style", style)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(gm.hud._modern == (style == 1), "%s: switching back restores the style" % tag)
 	gm.queue_free()
 	remove_child(gm)
 	await get_tree().process_frame

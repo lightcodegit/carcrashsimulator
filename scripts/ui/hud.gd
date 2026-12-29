@@ -44,22 +44,25 @@ class Gauge extends Control:
 	var accent := Color(0.45, 0.8, 0.95)
 	var nitro := 1.0             # доля бака форсажа
 	var nitro_hot := false       # горит ли прямо сейчас
+	var modern := false          # новый стиль: тонкая дуга, без цифр шкалы и заливки
 
 	func _draw() -> void:
 		var c := size * 0.5
 		var r := minf(size.x, size.y) * 0.42
-		draw_circle(c, r * 1.10, Color(0.03, 0.04, 0.06, 0.78))
+		var track_w := 4.0 if modern else 7.0
+		draw_circle(c, r * 1.10, Color(0.03, 0.04, 0.06, 0.5 if modern else 0.78))
 		draw_arc(c, r * 1.08, 0, TAU, 96, Color(1, 1, 1, 0.10), 1.0)
-		draw_arc(c, r, deg_to_rad(A0), deg_to_rad(A0 + SWEEP), 96, Color(1, 1, 1, 0.09), 7.0)
-		draw_arc(c, r, deg_to_rad(A0 + SWEEP * 0.86), deg_to_rad(A0 + SWEEP), 32, Color(0.9, 0.25, 0.2, 0.42), 7.0)
+		draw_arc(c, r, deg_to_rad(A0), deg_to_rad(A0 + SWEEP), 96, Color(1, 1, 1, 0.09), track_w)
+		draw_arc(c, r, deg_to_rad(A0 + SWEEP * 0.86), deg_to_rad(A0 + SWEEP), 32, Color(0.9, 0.25, 0.2, 0.42), track_w)
 		for k in 21:
 			var t := float(k) / 20.0
 			var a := deg_to_rad(A0 + SWEEP * t)
 			var d := Vector2(cos(a), sin(a))
 			var major := k % 5 == 0
 			var inner := r * (0.86 if major else 0.92)
-			draw_line(c + d * inner, c + d * r * 0.985, Color(1, 1, 1, 0.5 if major else 0.2), 2.0 if major else 1.0)
-			if major and font != null:
+			var ta := (0.35 if major else 0.14) if modern else (0.5 if major else 0.2)
+			draw_line(c + d * inner, c + d * r * 0.985, Color(1, 1, 1, ta), 2.0 if major else 1.0)
+			if major and font != null and not modern:
 				var lbl := str(int(round(vmax * t / 10.0) * 10))
 				draw_string(font, c + d * r * 0.66 - Vector2(14, -5), lbl,
 					HORIZONTAL_ALIGNMENT_CENTER, 28, 12, Color(1, 1, 1, 0.45))
@@ -68,20 +71,20 @@ class Gauge extends Control:
 		# зелёно-жёлтый градиент остался от прежнего HUD и спорил с меню
 		var col := ACCENT.lerp(BAD, clampf((tt - 0.78) / 0.22, 0.0, 1.0))
 		if tt > 0.002:
-			draw_arc(c, r, deg_to_rad(A0), deg_to_rad(A0 + SWEEP * tt), 96, col, 7.0)
+			draw_arc(c, r, deg_to_rad(A0), deg_to_rad(A0 + SWEEP * tt), 96, col, track_w)
 			# метка текущего значения — точка на дуге. Стрелку через центр убрали: она
 			# переходила через цифры, которые теперь стоят в нижней пустоте шкалы
 			var na := deg_to_rad(A0 + SWEEP * tt)
-			draw_circle(c + Vector2(cos(na), sin(na)) * r, 4.5, Color(1, 1, 1, 0.9))
+			draw_circle(c + Vector2(cos(na), sin(na)) * r, 3.5 if modern else 4.5, Color(1, 1, 1, 0.9))
 		# Кольцо форсажа внутри шкалы: полное — бак полон, убывает на глазах, оранжевое —
 		# газ подан и нитро горит. Отдельный виджет вешать некуда: спидометр уже занял
 		# угол, а ресурс обязан быть виден без догадок.
 		var a0 := deg_to_rad(A0)
 		var nr := r * 0.78
-		draw_arc(c, nr, a0, a0 + deg_to_rad(SWEEP), 96, Color(1, 1, 1, 0.10), 4.0)
+		draw_arc(c, nr, a0, a0 + deg_to_rad(SWEEP), 96, Color(1, 1, 1, 0.10), 3.0 if modern else 4.0)
 		if nitro > 0.002:
 			var ncol := Color(1.0, 0.55, 0.16, 0.95) if nitro_hot else accent
-			draw_arc(c, nr, a0, a0 + deg_to_rad(SWEEP * clampf(nitro, 0.0, 1.0)), 96, ncol, 4.0)
+			draw_arc(c, nr, a0, a0 + deg_to_rad(SWEEP * clampf(nitro, 0.0, 1.0)), 96, ncol, 3.0 if modern else 4.0)
 		if font != null:
 			# цифра скорости — внутри циферблата, в нижней пустоте дуги (шкала начинается на
 			# 135° и кончается на 45°, снизу она разомкнута). Отдельная Label под циферблатом
@@ -151,36 +154,104 @@ var _tip_until := 0
 var _fps_avg := 60.0
 var _fps_frames := 0
 var _fps_win_ms := -1     # −1 = «окно ещё не открыто»: 0 был бы легальным тиком на старте
+# Стиль ездового HUD из настроек: 1 — новый, 0 — классика. При смене дерево
+# перестраивается (_rebuild), а состояние ниже перекладывается в новые узлы —
+# публичный API HUD при этом остаётся прежним для GameManager и тестов.
+var _modern := false
+var _style_int := 0
+var _stat_crashes := 0
+var _stat_top_val := 0.0
+var _lap_on := false
+var _lap_cur := INF
+var _lap_best_val := 0.0
+var _lap_n := 0
+var _fps_on := true
+var _replay_on := false
+var _tip_text := ""
+var _run_stats_text := ""
 
 func _ready() -> void:
 	layer = 10
 	_start_ms = Time.get_ticks_msec()
+	_style_int = int(Settings.hud_style)
+	_modern = _style_int == 1
 	var root := Control.new()
 	root.name = "Root"
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	_root = root
-	_build_speedo(root)
-	_build_telemetry(root)
-	_build_lap(root)
-	_build_crash_log(root)
-	_build_fps(root)
-	_build_banners(root)
-	_build_pause(root)
-	_build_replay(root)
-	_build_photo(root)
+	_build_tree()
+	Settings.changed.connect(_on_settings_changed)
+
+func _build_tree() -> void:
+	_build_speedo(_root)
+	_build_telemetry(_root)
+	_build_lap(_root)
+	_build_crash_log(_root)
+	_build_fps(_root)
+	_build_banners(_root)
+	_build_pause(_root)
+	_build_replay(_root)
+	_build_photo(_root)
+
+# Смена стиля в настройках (в т.ч. из паузы): дерево собирается заново под новый
+# стиль, а попадавшие в HUD значения переносятся из переменных состояния.
+func _on_settings_changed() -> void:
+	var s := int(Settings.hud_style)
+	if s == _style_int: return
+	_style_int = s
+	_modern = s == 1
+	_rebuild()
+
+func _rebuild() -> void:
+	if _root == null: return
+	if _debug != null:
+		_root.remove_child(_debug)
+		_gameplay.erase(_debug)
+		_debug.queue_free()
+		_debug = null
+	for c in _root.get_children():
+		_root.remove_child(c)
+		c.queue_free()
+	_gameplay.clear()
+	_rows.clear()
+	_log_lines.clear()
+	_buttons.clear()
+	_replay_buttons.clear()
+	_photo_buttons.clear()
+	_build_tree()
+	if _car != null: bind(_car)
+	_render_log()
+	set_crash_stats(_stat_crashes, _stat_top_val)
+	set_lap_visible(_lap_on)
+	set_lap_info(_lap_cur, _lap_best_val, _lap_n)
+	if _run_stats_text != "": _run_stats.text = I18n.t(_run_stats_text)
+	if _tip_text != "" and Time.get_ticks_msec() < _tip_until:
+		_tip_label.text = I18n.t(_tip_text)
+		_tip_label.visible = true
+	if _replay_panel != null: _replay_panel.visible = _replay_on
+	if _replay_load_btn != null: _replay_load_btn.visible = _replay_on and _replay_tape_available
+	if _pause_panel != null: _pause_panel.visible = _paused_ui
+	_sync_debug()
+	_apply_visibility()
+	set_fps_visible(_fps_on)
+
+func _render_log() -> void:
+	for i in _log_lines.size():
+		_log_lines[i].text = _log[i] if i < _log.size() else ""
 
 func _style(sb_corner := 10) -> StyleBoxFlat:
 	# тот же язык, что у панелей меню: скругление 10, мягкая тень, тонкая обводка —
 	# HUD и меню должны читаться одним интерфейсом
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = PANEL_BG
+	# Новый стиль — площе: прозрачнее фон и тонкая тень, старое оформление без изменений.
+	sb.bg_color = Color(PANEL_BG.r, PANEL_BG.g, PANEL_BG.b, 0.55) if _modern else PANEL_BG
 	sb.set_border_width_all(1)
 	sb.border_color = PANEL_LINE
 	sb.set_corner_radius_all(sb_corner)
 	sb.shadow_color = Color(0, 0, 0, 0.35)
-	sb.shadow_size = 10
+	sb.shadow_size = 4 if _modern else 10
 	sb.shadow_offset = Vector2(0, 3)
 	sb.content_margin_left = 14; sb.content_margin_right = 14
 	sb.content_margin_top = 10; sb.content_margin_bottom = 10
@@ -192,6 +263,27 @@ var _lap_time: Label
 var _lap_best: Label
 
 func _build_lap(root: Control) -> void:
+	if _modern:
+		# Пилюля по центру сверху: только время круга и лучший круг — заголовок
+		# и линейка здесь не нужны, а центр верха на гоночных картах свободен.
+		_lap_panel = Panel.new()
+		_lap_panel.name = "LapPanel"
+		_lap_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+		_lap_panel.offset_left = UiTheme.fx(-85); _lap_panel.offset_right = UiTheme.fx(85)
+		_lap_panel.offset_top = UiTheme.fx(16); _lap_panel.offset_bottom = UiTheme.fx(66)
+		_lap_panel.add_theme_stylebox_override("panel", _style(16))
+		_lap_panel.visible = false
+		root.add_child(_lap_panel)
+		_gameplay.append(_lap_panel)
+		_lap_time = _label(Vector2(0, 4), 16, Color.WHITE, 700)
+		_lap_time.size = Vector2(UiTheme.fx(170), UiTheme.fx(24))
+		_lap_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lap_panel.add_child(_lap_time)
+		_lap_best = _label(Vector2(0, 28), 11, DIM, 500)
+		_lap_best.size = Vector2(UiTheme.fx(170), UiTheme.fx(18))
+		_lap_best.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_lap_panel.add_child(_lap_best)
+		return
 	_lap_panel = Panel.new()
 	_lap_panel.name = "LapPanel"
 	_lap_panel.position = Vector2(UiTheme.fx(24), UiTheme.fx(196))
@@ -212,9 +304,13 @@ func _build_lap(root: Control) -> void:
 	_lap_panel.add_child(_lap_best)
 
 func set_lap_visible(v: bool) -> void:
+	_lap_on = v
 	if _lap_panel != null: _lap_panel.visible = v
 
 func set_lap_info(cur: float, best: float, lap_n: int) -> void:
+	_lap_cur = cur
+	_lap_best_val = best
+	_lap_n = lap_n
 	if _lap_time == null: return
 	_lap_time.text = I18n.t("КРУГ %d") % lap_n + "  " + LapTracker.fmt_time(cur) if is_finite(cur) else "—"
 	if is_finite(best) and best > 0.0:
@@ -225,6 +321,7 @@ func set_lap_info(cur: float, best: float, lap_n: int) -> void:
 func set_lap_best(best: float) -> void:
 	if _lap_best == null: return
 	if is_finite(best) and best > 0.0:
+		_lap_best_val = best
 		_lap_best.text = I18n.t("ЛУЧШИЙ") + "  " + LapTracker.fmt_time(best)
 
 func _label(pos: Vector2, size_px: int, color: Color = Color.WHITE, weight := 500) -> Label:
@@ -277,15 +374,91 @@ func _rule(panel: Control, _accent: Color) -> void:
 func _build_speedo(root: Control) -> void:
 	_gauge = Gauge.new()
 	_gauge.font = UiTheme.sans_font(800)
-	# якорь на нижний левый угол: при другом аспекте окна (canvas_items+expand)
-	# логическая высота растёт, и без якоря круг повис бы в середине кадра
-	_gauge.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_gauge.offset_left = UiTheme.fx(28); _gauge.offset_right = UiTheme.fx(260)
-	_gauge.offset_top = UiTheme.fx(-280); _gauge.offset_bottom = UiTheme.fx(-48)
+	_gauge.modern = _modern
+	if _modern:
+		# Новый стиль: спидометр справа внизу, полоса телеметрии — слева внизу;
+		# на минимальной ширине окна (800) они не встречаются: полоса кончается
+		# на 524, спидометр начинается с 544.
+		_gauge.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		_gauge.offset_left = UiTheme.fx(-256); _gauge.offset_right = UiTheme.fx(-68)
+		_gauge.offset_top = UiTheme.fx(-236); _gauge.offset_bottom = UiTheme.fx(-48)
+	else:
+		# якорь на нижний левый угол: при другом аспекте окна (canvas_items+expand)
+		# логическая высота растёт, и без якоря круг повис бы в середине кадра
+		_gauge.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		_gauge.offset_left = UiTheme.fx(28); _gauge.offset_right = UiTheme.fx(260)
+		_gauge.offset_top = UiTheme.fx(-280); _gauge.offset_bottom = UiTheme.fx(-48)
 	root.add_child(_gauge)
 	_gameplay.append(_gauge)
 
+# Новый стиль телеметрии: одна полоса внизу слева, четыре ячейки в ряд —
+# ПИК и ВМЯТИНЫ значениями, КУЗОВ и СЦЕПЛЕНИЕ подписью со значением и полосой.
+# Те же _v_*-ссылки и шкалы, что в классической панели: _process не знает,
+# какой стиль нарисован.
+func _build_telemetry_modern(root: Control) -> void:
+	var panel := Panel.new()
+	panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	panel.offset_left = UiTheme.fx(24); panel.offset_right = UiTheme.fx(524)
+	panel.offset_top = UiTheme.fx(-122); panel.offset_bottom = UiTheme.fx(-24)
+	panel.add_theme_stylebox_override("panel", _style())
+	root.add_child(panel)
+	_gameplay.append(panel)
+	var title := _label(Vector2(14, 6), 11, ACCENT, 700)
+	I18n.bind(title, "ТЕЛЕМЕТРИЯ")
+	panel.add_child(title)
+	_rule(panel, ACCENT)
+	_deform_area = Rect2(UiTheme.fx(250), UiTheme.fx(84), UiTheme.fx(104), UiTheme.fx(6))
+	_slip_area = Rect2(UiTheme.fx(368), UiTheme.fx(84), UiTheme.fx(104), UiTheme.fx(6))
+	var caps := ["ПИК ПЕРЕГРУЗКИ", "ВМЯТИНЫ", "КУЗОВ", "СЦЕПЛЕНИЕ"]
+	for i in 4:
+		var x := 14.0 + float(i) * 118.0
+		var cap := _label(Vector2(x, 38), 11, DIM, 600)
+		I18n.bind(cap, String(caps[i]))
+		panel.add_child(cap)
+		if i < 2:
+			var v := _label(Vector2(x, 54), 17, Color.WHITE, 700)
+			v.size = Vector2(UiTheme.fx(104), UiTheme.fx(22))
+			panel.add_child(v)
+			if i == 0: _v_peak = v
+			else: _v_dents = v
+		else:
+			var v2 := _label(Vector2(x, 36), 12, Color.WHITE, 600)
+			v2.size = Vector2(UiTheme.fx(104), UiTheme.fx(18))
+			v2.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			panel.add_child(v2)
+			if i == 2: _v_deform = v2
+			else: _v_grip = v2
+	_deform_fill = ColorRect.new()
+	_deform_fill.color = OK
+	_deform_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_deform_fill.position = _deform_area.position
+	_deform_fill.size = Vector2(0, _deform_area.size.y)
+	panel.add_child(_deform_fill)
+	_deform_bg = ColorRect.new()
+	_deform_bg.color = Color(1, 1, 1, 0.09)
+	_deform_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_deform_bg.position = _deform_area.position - Vector2(UiTheme.fx(1), UiTheme.fx(1))
+	_deform_bg.size = _deform_area.size + Vector2(2, 2)
+	panel.add_child(_deform_bg)
+	panel.move_child(_deform_fill, panel.get_child_count() - 1)
+	_slip_fill = ColorRect.new()
+	_slip_fill.color = OK
+	_slip_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slip_fill.position = _slip_area.position
+	_slip_fill.size = Vector2(_slip_area.size.x, _slip_area.size.y)
+	panel.add_child(_slip_fill)
+	_slip_bg = ColorRect.new()
+	_slip_bg.color = Color(1, 1, 1, 0.09)
+	_slip_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slip_bg.position = _slip_area.position - Vector2(UiTheme.fx(1), UiTheme.fx(1))
+	_slip_bg.size = _slip_area.size + Vector2(2, 2)
+	panel.add_child(_slip_bg)
+	panel.move_child(_slip_fill, panel.get_child_count() - 1)
+
 func _build_telemetry(root: Control) -> void:
+	if _modern:
+		_build_telemetry_modern(root)
+		return
 	var panel := Panel.new()
 	panel.position = Vector2(UiTheme.fx(24), UiTheme.fx(24))
 	panel.size = Vector2(UiTheme.fx(300), UiTheme.fx(164))
@@ -339,6 +512,38 @@ func _build_telemetry(root: Control) -> void:
 	panel.move_child(_slip_fill, panel.get_child_count() - 1)
 
 func _build_crash_log(root: Control) -> void:
+	if _modern:
+		# Тот же журнал, уже́ и площе: 260 px вместо 300 — содержимое прежнее,
+		# а у пилюли кругов по центру верха края не сталкиваются даже на 800 px.
+		var panel_m := Panel.new()
+		panel_m.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		panel_m.offset_left = UiTheme.fx(-284); panel_m.offset_right = UiTheme.fx(-24)
+		panel_m.offset_top = UiTheme.fx(16); panel_m.offset_bottom = UiTheme.fx(176)
+		panel_m.add_theme_stylebox_override("panel", _style(8))
+		root.add_child(panel_m)
+		_gameplay.append(panel_m)
+		var title_m := _label(Vector2(14, 8), 12, ACCENT, 700)
+		I18n.bind(title_m, "ЖУРНАЛ УДАРОВ")
+		panel_m.add_child(title_m)
+		_rule(panel_m, ACCENT)
+		var cap_m := _label(Vector2(14, 42), 12, DIM, 600)
+		I18n.bind(cap_m, "ЛУЧШИЙ УДАР")
+		panel_m.add_child(cap_m)
+		_stat_top = _label(Vector2(0, 38), 20, Color.WHITE, 700)
+		_stat_top.text = "—"
+		_stat_top.size = Vector2(UiTheme.fx(232), UiTheme.fx(26))
+		_stat_top.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		panel_m.add_child(_stat_top)
+		_stat_count = _label(Vector2(14, 68), 12, DIM, 600)
+		I18n.bind(_stat_count, "УДАРОВ: 0")
+		panel_m.add_child(_stat_count)
+		for i in 4:
+			var l := _label(Vector2(14, 92 + i * 18), 13, Color(0.82, 0.86, 0.92))
+			l.text = ""
+			l.size = Vector2(UiTheme.fx(232), UiTheme.fx(18))
+			panel_m.add_child(l)
+			_log_lines.append(l)
+		return
 	var panel := Panel.new()
 	# правый верхний угол якорем: на широких окнах логическая ширина растёт,
 	# и без якоря панель осталась бы висеть в середине неба
@@ -372,6 +577,18 @@ func _build_crash_log(root: Control) -> void:
 
 func _build_banners(root: Control) -> void:
 	# никакого баннера «УДАР» поверх экрана: только подсказка и журнал в панели
+	if _modern:
+		# Новый стиль: подсказка якорится к низу над полосой телеметрии, —
+		# в классике она стоит на фиксированных 596 px от верха экрана.
+		_tip_label = _label(Vector2(0, 0), 20, ACCENT, 600)
+		_tip_label.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		_tip_label.offset_left = UiTheme.fx(0); _tip_label.offset_right = UiTheme.fx(0)
+		_tip_label.offset_top = UiTheme.fx(-158); _tip_label.offset_bottom = UiTheme.fx(-126)
+		_tip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_tip_label.visible = false
+		root.add_child(_tip_label)
+		_gameplay.append(_tip_label)
+		return
 	_tip_label = _label(Vector2(0, 596), 22, ACCENT, 600)
 	_tip_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	_tip_label.offset_left = UiTheme.fx(0); _tip_label.offset_right = UiTheme.fx(0)
@@ -386,14 +603,20 @@ func _build_banners(root: Control) -> void:
 func _build_fps(root: Control) -> void:
 	var panel := Panel.new()
 	panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	panel.offset_left = UiTheme.fx(-240); panel.offset_right = UiTheme.fx(-24)
-	panel.offset_top = UiTheme.fx(-48); panel.offset_bottom = UiTheme.fx(-16)
+	if _modern:
+		# Пилюля над новым спидометром: тот теперь справа внизу, и счётчик
+		# кадров живёт над ним, а не в левом нижнем углу классики.
+		panel.offset_left = UiTheme.fx(-208); panel.offset_right = UiTheme.fx(-68)
+		panel.offset_top = UiTheme.fx(-272); panel.offset_bottom = UiTheme.fx(-240)
+	else:
+		panel.offset_left = UiTheme.fx(-240); panel.offset_right = UiTheme.fx(-24)
+		panel.offset_top = UiTheme.fx(-48); panel.offset_bottom = UiTheme.fx(-16)
 	panel.add_theme_stylebox_override("panel", _style(8))
 	root.add_child(panel)
 	_fps_panel = panel
 	_gameplay.append(panel)
-	_fps_label = _label(Vector2(8, 6), 14, Color.WHITE, 600)
-	_fps_label.size = Vector2(UiTheme.fx(200), UiTheme.fx(20))
+	_fps_label = _label(Vector2(8, 6), 13 if _modern else 14, Color.WHITE, 600)
+	_fps_label.size = Vector2(UiTheme.fx(124 if _modern else 200), UiTheme.fx(20))
 	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_fps_label.text = "— FPS"
 	panel.add_child(_fps_label)
@@ -522,6 +745,7 @@ func _build_replay(root: Control) -> void:
 	_replay_buttons.append(video)
 
 func set_replay_ui(v: bool) -> void:
+	_replay_on = v
 	if _replay_panel == null: return
 	_replay_panel.visible = v
 	if _replay_load_btn != null: _replay_load_btn.visible = v and _replay_tape_available
@@ -696,8 +920,7 @@ func log_impact(kmh: float, zone := "front") -> void:
 		_log.push_front(I18n.fmt("%02d:%02d   %3d КМ/Ч", [
 			secs / 60, secs % 60, int(kmh)]))
 	if _log.size() > 4: _log.resize(4)
-	for i in _log_lines.size():
-		_log_lines[i].text = _log[i] if i < _log.size() else ""
+	_render_log()
 
 # Пик держим за всю попытку (подпись «ПИК ПЕРЕГРУЗКИ»): сбрасываем его только на
 # новом заезде, а не на каждом ударе, иначе шкала показывала бы максимум между
@@ -719,11 +942,14 @@ func reset_run() -> void:
 		l.text = ""
 
 func set_crash_stats(crashes: int, top: float) -> void:
+	_stat_crashes = crashes
+	_stat_top_val = top
 	_stat_count.text = I18n.t("УДАРОВ: %d") % crashes
 	_stat_top.text = (I18n.t("%d км/ч") % int(top)) if top > 0 else "—"
 	_stat_top.add_theme_color_override("font_color", ACCENT if top > 0 else Color.WHITE)
 
 func show_tip(text: String) -> void:
+	_tip_text = text
 	_tip_label.text = I18n.t(text)
 	_tip_label.visible = text != ""
 	_tip_until = Time.get_ticks_msec() + 2500
@@ -736,6 +962,7 @@ func set_paused(v: bool) -> void:
 		_buttons[0].grab_focus()
 
 func set_run_stats(text: String) -> void:
+	_run_stats_text = text
 	_run_stats.text = I18n.t(text)
 
 # Кнопки меню паузы наружу нужны тестам и внешним экранам: искать их по тексту,
@@ -754,6 +981,7 @@ func _menu_cb() -> void: menu_requested.emit()
 # Счётчик кадров включается настройкой: на слабом GPU сам факт отрисовки панели —
 # лишняя работа, которую игрок вправе отключить.
 func set_fps_visible(v: bool) -> void:
+	_fps_on = v
 	if _fps_label != null:
 		_fps_label.visible = v
 		# на паузе панель счётчика остаётся спрятанной, пока настройка не применена вне паузы

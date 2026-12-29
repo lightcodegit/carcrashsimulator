@@ -45,7 +45,7 @@ const TONEMAPS := [["НЕЙТРАЛЬНЫЙ", Environment.TONE_MAPPER_LINEAR],
 # int здесь остаётся int'ом, а float — float'ом.
 const NUMS := {
 	"vsync": [0, 2], "fps_limit": [0, 300], "shadow_preset": [0, 3], "msaa": [0, 3],
-	"tonemap": [0, 2], "scale": [0.5, 1.0], "skid_life": [0.0, 120.0],
+	"tonemap": [0, 2], "scale": [0.5, 1.0], "skid_life": [0.0, 120.0], "hud_style": [0, 1],
 	"exposure": [0.4, 2.5], "tonemap_white": [1.0, 12.0],
 	"glow_intensity": [0.0, 1.5], "glow_bloom": [0.0, 1.0],
 	"fog_density": [0.0, 0.02], "fog_aerial": [0.0, 1.0], "fog_scatter": [0.0, 1.0],
@@ -100,6 +100,8 @@ var msaa: int = Msaa.X2           # 2X: на Compatibility это единств
 var screen_aa := false
 var scale := 0.7
 var show_fps := true
+# Стиль ездового HUD: 1 — новый (полоса телеметрии, спидометр справа), 0 — классика.
+var hud_style := 1
 # Отладочный оверлей: по умолчанию выключен, потому что сам меняет то, что меряет
 # (текст на экране — это отрисовка), и включать его нужно осознанно.
 var debug_mode := false
@@ -300,7 +302,7 @@ func values() -> Dictionary:
 		"ssao": ssao, "ssil": ssil, "fog": fog, "glow": glow,
 		"msaa": msaa, "screen_aa": screen_aa, "scale": scale, "show_fps": show_fps,
 		"debug_mode": debug_mode,
-		"show_impact_zone": show_impact_zone,
+		"show_impact_zone": show_impact_zone, "hud_style": hud_style,
 		"skid_life": skid_life, "tonemap": tonemap, "exposure": exposure,
 		"tonemap_white": tonemap_white, "glow_intensity": glow_intensity, "glow_bloom": glow_bloom,
 		"fog_density": fog_density, "fog_aerial": fog_aerial, "fog_scatter": fog_scatter,

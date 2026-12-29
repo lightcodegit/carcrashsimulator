@@ -29,6 +29,7 @@ const OPTIONS := [
 	["shadow_preset", "ТЕНИ", ["ВЫКЛ", "КОРОТКИЕ 120 М", "СРЕДНИЕ 260 М", "ДАЛЬНИЕ 420 М"], [0, 1, 2, 3], 0],
 	["msaa", "МСАА", ["НЕТ", "2×", "4×", "8×"], [0, 1, 2, 3], 0],
 	["tonemap", "ТОНМАППИНГ", ["НЕЙТРАЛЬНЫЙ", "ФИЛЬМ", "КИНО (ACES)"], [0, 1, 2], 1],
+	["hud_style", "СТИЛЬ HUD В ЗАЕЗДЕ", ["СТАРЫЙ", "НОВЫЙ"], [0, 1], 0],
 ]
 const CHECKS := [
 	["fullscreen", "ПОЛНОЭКРАННЫЙ РЕЖИМ", 0],
@@ -70,7 +71,7 @@ const SLIDERS := [
 # Порядок секций вкладки ГРАФИКА: заголовок -> ключи строк из OPTIONS/CHECKS/SLIDERS.
 const VIDEO_SECTIONS := [
 	["ОКНО И КАДР", ["fullscreen", "vsync", "fps_limit", "scale", "msaa", "screen_aa",
-		"show_fps", "show_impact_zone", "debug_mode"]],
+		"show_fps", "show_impact_zone", "hud_style", "debug_mode"]],
 	["СВЕТ И ТЕНИ", ["shadow_preset", "sun_soft", "ambient", "tonemap", "exposure", "tonemap_white"]],
 	["АТМОСФЕРА", ["fog", "fog_density", "fog_aerial", "fog_scatter"]],
 	["ЭФФЕКТЫ", ["glow", "glow_intensity", "glow_bloom", "ssao", "ssao_radius", "ssao_intensity", "ssil"]],

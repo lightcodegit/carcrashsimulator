@@ -201,9 +201,6 @@ const EN := {
 	"СЦЕПЛЕНИЕ ШИН": "TIRE GRIP",
 	"СЦЕПЛЕНИЕ": "GRIP",
 	"СЧЁТЧИК КАДРОВ НА ЭКРАНЕ": "ON-SCREEN FPS COUNTER",
-	"СТИЛЬ HUD В ЗАЕЗДЕ": "IN-GAME HUD STYLE",
-	"СТАРЫЙ": "CLASSIC",
-	"НОВЫЙ": "NEW",
 	"Сбалансированный седан · 160 км/ч · 1300 кг\nСредняя жёсткость кузова — честная классика краш-тестов.":
 		"Balanced sedan · 160 km/h · 1300 kg\nMedium body stiffness — the honest crash-test classic.",
 	"Сохранено · применяется в следующем заезде и при рестарте": "Saved · applies next run and on restart",

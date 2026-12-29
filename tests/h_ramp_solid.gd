@@ -16,6 +16,7 @@ var _ramp: MeshInstance3D
 var _fails := 0
 var _hits := 0
 var _back_hits := 0
+var _side_hits := 0
 
 func check(cond: bool, msg: String) -> void:
 	if not cond: _fails += 1; print("FAIL: " + msg)
@@ -38,7 +39,9 @@ func _ready() -> void:
 	check(absf(box.size.x - RAMP_LEN) < 0.6, "stretched hill: length %.1f m" % box.size.x)
 	_back_rays(box)
 	_drawn_back_wall(box)
+	_side_rays(box)
 	check(_back_hits == 9, "all 9 rear rays hit the hill (%d)" % _back_hits)
+	check(_side_hits == 2, "both side rays hit the hill (%d)" % _side_hits)
 	await _drive_back(box)
 	print("ALL PASS" if _fails == 0 else "FAILS %d" % _fails)
 	get_tree().quit(0 if _fails == 0 else 1)
@@ -64,6 +67,18 @@ func _back_rays(box: AABB) -> void:
 			var hit := b == _body
 			if hit: _back_hits += 1
 			check(hit, "impassable from behind at height %.1f m, lane %+.1f m" % [float(h), float(lane)])
+
+# From the side — at three heights in the centre of the hill — a ray from outside
+# the hill's width must hit the collider. Without the side faces (sloped skirts along
+# the ramp) the ray slips through the gap between the vertical end wall and the sloped
+# surface.
+func _side_rays(box: AABB) -> void:
+	for h in [0.6, 2.0]:
+		var b := _cast(Vector3(box.position.x - 6.0, h, box.get_center().z),
+			Vector3(box.end.x + 6.0, h, box.get_center().z))
+		var hit := b == _body
+		if hit: _side_hits += 1
+		check(hit, "impassable from the side at height %.1f m" % h)
 
 # Can the player see the back wall? Checked on drawn geometry, no pictures: the hill mesh
 # must contain triangles with normal +X right at the end. Before the fix there were none —

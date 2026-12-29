@@ -17,6 +17,7 @@ workflow refuses to publish a tag that does not match it.
 - HUD: the FPS counter averaged frames over dead time after a pause or while hidden, flashing a garbage low value on restart; the window is reset when the counter is shown again and when its span turns stale.
 - HUD: removed the «НИТРО» and «X мс за кадр» captions from the speedometer — the dial now shows speed, revs and nothing else.
 - Landing: a high fall no longer counts as an impact — the bump stop now casts its ray 16 m down instead of 2 m, so it engages before the suspension bottoms into the asphalt and the vertical-loss detector never fires on a soft touch-down.
+- Ramps: the side skirts (sloped kerbs along the ramp edges) now collide — they were missing from the trimesh collider, so a car entering from the side could slip through the gap between the vertical end wall and the sloped surface and fall through the ramp. `h_ramp_solid` now also shoots side rays to guard the regression.
 
 ### Changed
 - Project site (GitHub Pages, `gh-pages` branch) refreshed for v0.1.6: current download version, game+launcher archive contents, the live test count, and sections for records/gallery, car mods and the launcher — in English and Russian.

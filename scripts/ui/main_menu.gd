@@ -471,7 +471,7 @@ func _panel_gallery() -> void:
 	s.add_child(UiTheme.label("СНИМКОВ: %d", 13, UiTheme.FAINT, 500, true, [photos.size()]))
 	_hint_gallery(s, true)
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", UiTheme.px(12))
 	grid.add_theme_constant_override("v_separation", UiTheme.px(12))
 	s.add_child(grid)

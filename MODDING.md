@@ -5,6 +5,16 @@ car as its base and overrides whitelisted physics numbers and the menu/HUD accen
 color. Custom models, textures, maps, and scripts are not supported yet: a
 `mod.json` cannot point the game at another resource or execute code.
 
+## Install at your own risk
+
+Mods are third-party files the game does not ship, sign or review. The loader
+validates the structure, clamps every number and refuses anything that points
+at an arbitrary resource — but a pack can still make a car absurd, undrivable
+or simply not what you expected, and a future game update can change what a
+pack's fields mean. Installing a mod is at your own risk: if a pack misbehaves,
+delete its folder and press **RELOAD** to remove the car (its saved records
+stay on disk).
+
 ## Install a pack
 
 1. Open **MODS** in the main menu and press **OPEN MODS FOLDER**. On Windows this
@@ -36,6 +46,7 @@ entries point at one `mods` directory.
       "description": "A stiff, fast sedan.",
       "base": "sedan",
       "color": [0.2, 0.8, 1.0],
+			"paint": [0.15, 0.3, 0.85],
       "params": {
         "mass": 1420,
         "accel_max": 9.0,
@@ -68,6 +79,7 @@ Unknown pack-level fields are ignored.
 | `name` | no | Display name, at most 64 characters. Defaults to the id; an explicitly empty name is rejected. |
 | `description` | no | Card text under the name, at most 240 characters. |
 | `color` | no | `[r, g, b]` with numbers from 0 to 1. Sets the menu card and HUD gauge accent, not the body paint. Overrides the base accent when valid. |
+| `paint` | no | `[r, g, b]` with numbers from 0 to 1. The default body paint for a fresh garage profile of this car. A player repaint in the garage overrides it. Malformed values are reported and the base stock paint is kept. |
 | `params` | no | Object of physics overrides. Unknown keys are reported and ignored. |
 
 The base car supplies the model, body paint, wheel placement, and every value you
@@ -87,6 +99,7 @@ cannot feed a NaN or a negative mass to the simulation.
 | `brake_decel` | 4–20 | Braking deceleration, m/s². The tire model still caps the real value. |
 | `steer_rate_deg` | 120–600 | Steering angle rate, °/s. |
 | `grip` | 2–20 | Tire grip multiplier. |
+| `lat_accel_cap` | 8–80 | Cornering limit, m/s² of lateral acceleration: low feels like a boat, high like on rails. |
 | `suspension_stiffness` | 40–260 | Suspension spring stiffness. |
 | `damping_compression` | 2–16 | Compression damping. |
 | `damping_relaxation` | 2–20 | Rebound damping. |
@@ -97,6 +110,9 @@ cannot feed a NaN or a negative mass to the simulation.
 | `nitro_refill` | 0–100 | Tank units per second while off boost. |
 | `nitro_accel` | 0–30 | Extra acceleration while boosting, m/s². |
 | `nitro_vmax` | 1–3 | Multiplier applied to the speed ceiling during boost. |
+| `paint_metallic` | 0.05–1 | Paint metallic finish: matte primer at the low end, chrome-like at the high end. |
+| `paint_roughness` | 0.05–1 | Paint roughness: smooth gloss at the low end, dull matte at the high end. |
+| `engine_pitch` | 0.5–2 | Engine sound pitch multiplier: 0.5 is a lazy rumble, 2.0 a screaming buzzer. Sound only — physics is untouched. |
 
 Other `VehicleParams` fields are not moddable through `mod.json`. Body paint is
 set in the garage, not by a pack.
@@ -155,6 +171,6 @@ installed once works in every version.
 - Custom 3D models, textures, or sounds.
 - New maps or tracks.
 - Scripts or executable code of any kind.
-- Body paint colors (set in the garage per car).
+- Saved garage paint (a pack can set the *default* paint via `paint`; repainting stays in the garage).
 - `VehicleParams` fields not listed in the table above (engine curves,
   aero, tire model internals, etc.).

@@ -21,6 +21,12 @@ workflow refuses to publish a tag that does not match it.
 
 ### Added
 
+- Car mods can now set more of the car: a default body paint (`paint`, which a
+  garage repaint overrides), the paint finish (`paint_metallic` /
+  `paint_roughness`), the cornering limit (`lat_accel_cap`) and the engine
+  sound pitch (`engine_pitch`, sound only). Every value stays clamped to its
+  whitelisted range, and the MODS section now warns that mods are installed at
+  your own risk — the same warning opens MODDING.md and is stated in the README.
 - Настройка «ПОКАЗЫВАТЬ ЗОНУ УДАРА В ЛОГЕ» (вкладка ОКНО И КАДР): при выключении журнал ударов на HUD показывает только время и скорость, без лоб/борт/крыша/дно/хвост.
 - Физика падения: убрана пружинная сила упора подвески, которая выталкивала машину вверх после касания земли и создавала эффект левитации при посадке.
 - Машина «Бесконечность»: потолок скорости заменён с бесконечности на очень высокое, но конечное значение (2000 км/ч) — выше ~1500 км/ч физика Godot начинает давать артефакты (турбулентность, вставание на два колеса). Добавлен параметр `lat_accel_cap` (м/с² бокового ускорения в повороте); для «Бесконечности» он поднят до 60.0, чтобы машина лучше поворачивала на скорости.

@@ -677,6 +677,7 @@ func _panel_mods() -> void:
 	var s := _scroller()
 	s.add_child(UiTheme.label("МОДЫ", 30, Color.WHITE, 800))
 	s.add_child(UiTheme.label("Папка: user://mods · каждая папка содержит mod.json", 13, UiTheme.FAINT))
+	s.add_child(UiTheme.label("МОДЫ СТАВЯТСЯ НА СВОЙ СТРАХ И РИСК", 13, UiTheme.WARN, 700))
 	s.add_child(_sep())
 	var packs := ModDB.mods()
 	if packs.is_empty():

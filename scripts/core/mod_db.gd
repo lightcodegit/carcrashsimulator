@@ -45,6 +45,10 @@ const PARAM_RANGES := {
 	"nitro_refill": Vector2(0.0, 100.0),
 	"nitro_accel": Vector2(0.0, 30.0),
 	"nitro_vmax": Vector2(1.0, 3.0),
+	"lat_accel_cap": Vector2(8.0, 80.0),
+	"paint_metallic": Vector2(0.05, 1.0),
+	"paint_roughness": Vector2(0.05, 1.0),
+	"engine_pitch": Vector2(0.5, 2.0),
 }
 
 static var _mods: Array[Dictionary] = []
@@ -191,6 +195,12 @@ static func _car(folder: String, raw: Variant, seen: Dictionary) -> Dictionary:
 			_error(folder, "car '%s' color must be [r, g, b] from 0 to 1" % id)
 		else:
 			out["color"] = color
+	if d.has("paint"):
+		var paint: Variant = _color(d["paint"])
+		if paint == null:
+			_error(folder, "car '%s' paint must be [r, g, b] from 0 to 1" % id)
+		else:
+			out["paint"] = paint
 	seen[id] = true
 	return out
 

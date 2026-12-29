@@ -99,5 +99,7 @@ static func _mod_params(car: Dictionary) -> VehicleParams:
 		if ModDB.PARAM_RANGES.has(key): p.set(key, params[key])
 	var color: Variant = car.get("color")
 	if color is Color: p.accent_color = color
+	var paint: Variant = car.get("paint")
+	if paint is Color: p.paint_color = paint
 	_derive_dims(p)
 	return p

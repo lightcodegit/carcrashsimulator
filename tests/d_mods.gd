@@ -47,10 +47,10 @@ func _initialize() -> void:
 		"cars": [{
 			"id": "tuned_sedan", "name": "Tuned Sedan",
 			"description": "A test car.", "base": "sedan",
-			"color": [0.2, 0.9, 0.4],
+			"color": [0.2, 0.9, 0.4], "paint": [0.15, 0.3, 0.85],
 			"params": {"mass": 1550, "accel_max": 9.5, "vmax_kmh": 230,
 				"brake_decel": 14, "grip": 9.5, "nitro_capacity": 120,
-				"nitro_accel": 8},
+				"nitro_accel": 8, "lat_accel_cap": 45, "engine_pitch": 1.4},
 		}],
 	}))
 	ModDB.reload()
@@ -69,8 +69,10 @@ func _initialize() -> void:
 		check(p.model == VehicleDB.get_params("sedan").model, "the base model is inherited")
 		check(p.length > 2.0 and p.wheel_r > 0.2, "dimensions are derived from the model")
 		check(p.accent_color.is_equal_approx(Color(0.2, 0.9, 0.4)), "the pack color applies")
-		check(p.paint_color == VehicleDB.get_params("sedan").paint_color,
-			"the stock body paint is inherited")
+		check(p.paint_color.is_equal_approx(Color(0.15, 0.3, 0.85)),
+			"the pack paint becomes the default paint")
+		check(p.lat_accel_cap == 45.0, "cornering cap override applies (%.1f)" % p.lat_accel_cap)
+		check(p.engine_pitch == 1.4, "engine pitch override applies (%.2f)" % p.engine_pitch)
 		# Two calls must not share one mutable resource.
 		p.mass = 1.0
 		check(VehicleDB.get_params("tuned_sedan").mass == 1550.0,
@@ -80,6 +82,7 @@ func _initialize() -> void:
 	check(ModDB.mods()[0]["name"] == "Tuner Pack", "mods() returns a snapshot")
 	check(String(ModDB.car("tuned_sedan").get("base", "")) == "sedan", "the menu can read the base")
 	check(VehicleDB.get_params("sedan").mass == 1300.0, "the built-in sedan stays stock")
+	check(VehicleDB.get_params("sedan").engine_pitch == 1.0, "shipped cars keep the neutral engine pitch")
 
 	# Width and stretch feed the collider, so their overrides must move the
 	# derived length and wheel radius with them.
@@ -98,6 +101,7 @@ func _initialize() -> void:
 		check(wide.wheel_r > stock.wheel_r * 1.15,
 			"the wheels are scaled with the body (%.2f vs %.2f)" % [wide.wheel_r, stock.wheel_r])
 		check(wide.height > stock.height, "the body is taller at a larger scale")
+		check(wide.paint_color == stock.paint_color, "a pack without paint inherits the stock paint")
 
 	# Out-of-range numbers are clamped, not trusted. Typed strings and unknown
 	# keys are ignored, so they cannot reach VehicleParams.set().
@@ -108,6 +112,7 @@ func _initialize() -> void:
 			"damping_compression": 0, "damping_relaxation": -1,
 			"nitro_capacity": -1, "nitro_drain": 999, "nitro_refill": 999,
 			"nitro_accel": -10, "nitro_vmax": 0.1,
+			"lat_accel_cap": 999, "paint_metallic": 5, "paint_roughness": 0, "engine_pitch": 9,
 			"model": "res://evil.glb", "paint_color": [1, 0, 0, 0],
 		}}],
 	}))
@@ -126,6 +131,10 @@ func _initialize() -> void:
 		check(c.nitro_capacity == 0.0 and c.nitro_accel == 0.0, "nitro clamps at zero")
 		check(c.nitro_drain == 200.0 and c.nitro_refill == 100.0, "nitro rates clamp to the maximum")
 		check(c.nitro_vmax == 1.0, "nitro speed factor clamps up")
+		check(c.lat_accel_cap == 80.0, "cornering cap clamps to the maximum (%.1f)" % c.lat_accel_cap)
+		check(c.paint_metallic == 1.0, "paint metallic clamps to the maximum")
+		check(is_equal_approx(c.paint_roughness, 0.05), "paint roughness clamps up (%.3f)" % c.paint_roughness)
+		check(c.engine_pitch == 2.0, "engine pitch clamps to the maximum")
 		check(c.model == VehicleDB.get_params("sedan").model, "an unknown model key is ignored")
 		check(c.paint_color == VehicleDB.get_params("sedan").paint_color,
 			"an injected paint_color key is ignored")
@@ -166,6 +175,7 @@ func _initialize() -> void:
 	for i in 9:
 		many.append({"id": "many_%d" % i, "name": "Many %d" % i, "base": "sedan"})
 	put("19_too_many", JSON.stringify({"cars": many}))
+	put("20_bad_paint", '{"cars":[{"id":"bad_paint","name":"Bad Paint","base":"sedan","paint":[1,2]}]}')
 	ModDB.reload()
 	var ids := VehicleDB.ids()
 	for bad in ["sedan", "ghost_base", "../evil", "Upper_Case", "a", "no_name_car"]:
@@ -187,6 +197,10 @@ func _initialize() -> void:
 	check(has_error("12_short_id"), "a one-letter id is rejected")
 	check(has_error("no name"), "an empty name is rejected")
 	check(has_error("color must be [r, g, b]"), "a short color is reported")
+	check(ModDB.car_ids().has("bad_paint"), "a bad paint does not reject the car")
+	check(VehicleDB.get_params("bad_paint").paint_color == VehicleDB.get_params("sedan").paint_color,
+		"a malformed paint keeps the stock paint")
+	check(has_error("paint must be [r, g, b]"), "a short paint is reported")
 	check(has_error("15_missing_file") and has_error("mod.json is missing"),
 		"a folder without mod.json is reported")
 	check(has_error("16_too_large") and has_error("larger than"), "an oversized file is rejected")

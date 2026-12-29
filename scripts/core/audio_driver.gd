@@ -137,7 +137,10 @@ func _process(dt: float) -> void:
 	var kmh := 0.0
 	if _car != null and _car.chassis != null: kmh = _car.speed_kmh()
 	var load := clampf(0.3 + 0.7 * kmh / 200.0, 0.3, 1.0)
-	mixer.set_engine(rpm, load)
+	# Тон мотора из параметров машины (моды: params.engine_pitch, у штатных 1.0):
+	# множитель оборотов только для микшера, физику он не трогает.
+	var pitch := _car.params.engine_pitch if (_car != null and _car.params != null) else 1.0
+	mixer.set_engine(rpm * pitch, load)
 	var skid := 0.0
 	var levels := _car.skid_levels() if _car != null else PackedFloat32Array()
 	for l in levels: skid = maxf(skid, l)

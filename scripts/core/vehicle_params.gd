@@ -28,6 +28,8 @@ extends Resource
 @export var nitro_refill := 13.0         # единиц/с: копится вчетверо медленнее, чем уходит
 @export var nitro_accel := 9.0           # м/с² сверх тяги двигателя
 @export var nitro_vmax := 1.45           # во сколько раз можно превысить паспортный потолок
+# Высота звука мотора: множитель оборотов для микшера (AudioDriver). Физику не трогает.
+@export var engine_pitch := 1.0
 # производные от модели — заполняет DentBody.setup(), руками не задавать
 @export var length := 4.4
 @export var height := 1.45

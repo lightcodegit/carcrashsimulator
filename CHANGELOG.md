@@ -21,6 +21,8 @@ workflow refuses to publish a tag that does not match it.
 
 ### Added
 
+- The speedometer now shows revs under the speed readout — the same
+  ground-contact wheel-rpm average the synthesized engine sound follows.
 - Car mods can now set more of the car: a default body paint (`paint`, which a
   garage repaint overrides), the paint finish (`paint_metallic` /
   `paint_roughness`), the cornering limit (`lat_accel_cap`) and the engine

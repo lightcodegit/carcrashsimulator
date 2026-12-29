@@ -44,6 +44,7 @@ class Gauge extends Control:
 	var accent := Color(0.45, 0.8, 0.95)
 	var nitro := 1.0             # доля бака форсажа
 	var nitro_hot := false       # горит ли прямо сейчас
+	var rpm := 0.0               # обороты колёс, об/мин — как слышит мотор в AudioDriver
 
 	func _draw() -> void:
 		var c := size * 0.5
@@ -90,6 +91,8 @@ class Gauge extends Control:
 				HORIZONTAL_ALIGNMENT_CENTER, 140, 44, Color(1, 1, 1, 0.95))
 			draw_string(font, c + Vector2(-70, r * 0.22 + 46), I18n.t("КМ/Ч"),
 				HORIZONTAL_ALIGNMENT_CENTER, 140, 12, DIM)
+			draw_string(font, c + Vector2(-70, r * 0.22 + 63), "%d " % int(rpm) + I18n.t("ОБ/МИН"),
+				HORIZONTAL_ALIGNMENT_CENTER, 140, 11, Color(1, 1, 1, 0.6))
 			draw_string(font, c + Vector2(-70, r * 1.14), I18n.t("НИТРО"),
 				HORIZONTAL_ALIGNMENT_CENTER, 140, 11, Color(1, 1, 1, 0.35))
 
@@ -759,6 +762,19 @@ func set_fps_visible(v: bool) -> void:
 		# на паузе панель счётчика остаётся спрятанной, пока настройка не применена вне паузы
 		if _fps_panel != null: _fps_panel.visible = v and not _paused_ui
 
+# Обороты для циферблата: тот же источник, что у звука мотора в AudioDriver, —
+# средний |get_rpm()| колёс на контакте (в воздухе — по всем колёсам).
+func _wheel_rpm() -> float:
+	if _car == null or _car.chassis == null: return 0.0
+	var sum := 0.0
+	var grounded := 0
+	for i in _car.wheel_count():
+		var w := _car.chassis.get_node_or_null("Wheel%d" % i) as VehicleWheel3D
+		if w == null: continue
+		sum += absf(w.get_rpm())
+		if w.is_in_contact(): grounded += 1
+	return sum / float(grounded) if grounded > 0 else sum
+
 func _process(dt: float) -> void:
 	if _fps_label != null and _fps_label.visible:
 		_fps_frames += 1
@@ -783,6 +799,7 @@ func _process(dt: float) -> void:
 	# level: by the end of a run the tank is almost never empty, and the ring
 	# would burn through the whole replay, which the recording never had.
 	_gauge.nitro_hot = _car.nitro_active if not _car.replaying else _car.replay_hot
+	_gauge.rpm = _wheel_rpm()
 	_gauge.queue_redraw()
 	# На реплее перегрузку не считаем: это производная по реальному времени кадра,
 	# а проигрывание идёт в ×0.25 — из него получилось бы другое g, чем было в заезде,

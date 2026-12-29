@@ -133,6 +133,7 @@ func _pass(w: int, h: int, step: int) -> void:
 
 	# is the HUD live: the numbers must come from the car, not sit at zero
 	check(gm.hud._gauge.speed > 10.0, "%s: the speedometer shows motion (%.0f)" % [tag, gm.hud._gauge.speed])
+	check(gm.hud._gauge.rpm > 1.0, "%s: the dial shows revs (%.0f)" % [tag, gm.hud._gauge.rpm])
 	gm.car.body.apply_impact(gm.car.chassis.global_position + Vector3(0.5, 0.4, 0.0),
 		Vector3(1, 0, 0), 90.0)
 	for _i in 3:

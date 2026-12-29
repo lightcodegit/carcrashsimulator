@@ -15,6 +15,9 @@ workflow refuses to publish a tag that does not match it.
 - Drift: ESP отключается во время умышленного заноса (ручник выше 12 км/ч, затем газ + увод), чтобы занос не срывался движком и машину можно было ехать боком управляемо.
 - Gallery: the thumbnail grid used 3 columns in the fixed-width sidebar panel, so the third column ran off the right edge of the panel; show 2 columns so every thumbnail fits.
 
+### Changed
+- Project site (GitHub Pages, `gh-pages` branch) refreshed for v0.1.6: current download version, game+launcher archive contents, the live test count, and sections for records/gallery, car mods and the launcher — in English and Russian.
+
 ### Added
 
 - Настройка «ПОКАЗЫВАТЬ ЗОНУ УДАРА В ЛОГЕ» (вкладка ОКНО И КАДР): при выключении журнал ударов на HUD показывает только время и скорость, без лоб/борт/крыша/дно/хвост.

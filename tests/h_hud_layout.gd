@@ -134,6 +134,24 @@ func _pass(w: int, h: int, step: int) -> void:
 	# is the HUD live: the numbers must come from the car, not sit at zero
 	check(gm.hud._gauge.speed > 10.0, "%s: the speedometer shows motion (%.0f)" % [tag, gm.hud._gauge.speed])
 	check(gm.hud._gauge.rpm > 1.0, "%s: the dial shows revs (%.0f)" % [tag, gm.hud._gauge.rpm])
+	# The FPS window must not survive a hidden stretch or a pause: the first
+	# average after either would divide the frame count by dead time and flash
+	# a garbage low value. Showing the counter restarts the window, and a
+	# stale span restarts it in _process instead of closing it as-is.
+	gm.hud.set_fps_visible(false)
+	gm.hud.set_fps_visible(true)
+	check(gm.hud._fps_win_ms == -1 and gm.hud._fps_frames == 0,
+		"%s: showing the FPS counter restarts its window" % tag)
+	# Window start at tick 0 with the engine already past 1100 ms of uptime:
+	# span > 1000 without going negative into the "not opened yet" sentinel.
+	while Time.get_ticks_msec() < 1100:
+		await get_tree().process_frame
+	gm.hud._fps_win_ms = 0
+	gm.hud._fps_frames = 3
+	gm.hud._fps_label.text = "MARKER"
+	gm.hud._process(0.016)
+	check(gm.hud._fps_frames == 1 and gm.hud._fps_label.text == "MARKER",
+		"%s: a stale FPS window restarts instead of closing on dead time" % tag)
 	gm.car.body.apply_impact(gm.car.chassis.global_position + Vector3(0.5, 0.4, 0.0),
 		Vector3(1, 0, 0), 90.0)
 	for _i in 3:

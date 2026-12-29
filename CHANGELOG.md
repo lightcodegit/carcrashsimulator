@@ -14,6 +14,9 @@ workflow refuses to publish a tag that does not match it.
 - Launcher: malformed release tags no longer compare equal to `0.0.0`; non-numeric parts invalidate the tag and sort below real versions.
 - Drift: ESP отключается во время умышленного заноса (ручник выше 12 км/ч, затем газ + увод), чтобы занос не срывался движком и машину можно было ехать боком управляемо.
 - Gallery: the thumbnail grid used 3 columns in the fixed-width sidebar panel, so the third column ran off the right edge of the panel; show 2 columns so every thumbnail fits.
+- HUD: the FPS counter averaged frames over dead time after a pause or while hidden, flashing a garbage low value on restart; the window is reset when the counter is shown again and when its span turns stale.
+- HUD: removed the «НИТРО» and «X мс за кадр» captions from the speedometer — the dial now shows speed, revs and nothing else.
+- Landing: a high fall no longer counts as an impact — the bump stop now casts its ray 16 m down instead of 2 m, so it engages before the suspension bottoms into the asphalt and the vertical-loss detector never fires on a soft touch-down.
 
 ### Changed
 - Project site (GitHub Pages, `gh-pages` branch) refreshed for v0.1.6: current download version, game+launcher archive contents, the live test count, and sections for records/gallery, car mods and the launcher — in English and Russian.

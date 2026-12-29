@@ -241,7 +241,10 @@ func _game_stage() -> void:
 		Input.action_press("throttle")
 	if _gm_f == 150:
 		Input.action_release("throttle")
-		_gm.car.chassis.global_position = Vector3(0, 3.0, 0)
+		# Teleport low on purpose: the bump stop now sees the ground 16 m down
+		# and cushions a fall from 3 m to a soft touch, so a genuine bottoming
+		# needs a height shorter than the braking distance at vy = -18.
+		_gm.car.chassis.global_position = Vector3(0, 1.2, 0)
 		_gm.car.chassis.linear_velocity = Vector3(0, -18, 0)
 		_gm.car.chassis.reset_physics_interpolation()
 	if _gm_f == 175:

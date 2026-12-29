@@ -5,7 +5,7 @@ extends Node3D
 # car, not the tyres. The check fails if the bump stop (BUMP_DAMP in CarRig) is removed:
 # see the comparison in the README.
 const KMPS := 3.6
-const DROPS := [5.5, 8.0, 12.0]
+const DROPS := [5.5, 8.0, 12.0, 30.0]
 const SPEEDS := [200.0, 280.0]
 # thresholds from the measurement WITH the bump stop (the degradation without it is in brackets):
 const PEAK_MAX := 85.0     # km/h per second (106 without the stop)
@@ -15,6 +15,7 @@ const WINDOW := 4
 var car: CarRig
 var _fails := 0
 var _cases := 0
+var _impacts := 0
 var _worst_peak := 0.0
 var _worst_loss := 0.0
 
@@ -30,11 +31,17 @@ func _ready() -> void:
 	await get_tree().process_frame
 	car = CarRig.new(); add_child(car)
 	car.build(VehicleDB.get_params("sport"), get_world_3d())
+	car.impact.connect(func(_s: float, _p: Vector3, _n: Vector3) -> void: _impacts += 1)
 	for h in DROPS:
 		for v in SPEEDS:
 			await _drop(float(h), float(v))
+	# Low horizontal speed is where a bottomed-out landing used to register as
+	# an impact: the vertical stop dominates the whole speed change there, so
+	# the decel gate cannot save it. The bump stop must cushion the fall first.
+	await _drop(30.0, 40.0)
 	check(_cases >= DROPS.size() * SPEEDS.size(),
 		"the test is not empty: landings measured %d" % _cases)
+	check(_impacts == 0, "no landing registers as an impact (%d counted)" % _impacts)
 	print("worst landing: peak %.0f km/h/s, loss over 5 ticks %.2f km/h (thresholds %.0f and %.1f)" % [
 		_worst_peak, _worst_loss, PEAK_MAX, LOSS_MAX])
 	print("ALL PASS" if _fails == 0 else "FAILS %d" % _fails)

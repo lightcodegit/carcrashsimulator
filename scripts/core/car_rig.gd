@@ -489,8 +489,11 @@ func _drive(dt: float) -> void:
 		for sx in [-1.0, 1.0]:
 			for sz in [-1.0, 1.0]:
 				var c: Vector3 = xf * Vector3(sx * _box_half.x, _box_bottom, sz * _box_half.z)
+				# Луч тянется на 16 м вниз: тормозной путь гидроупора для падения
+				# с 35+ м/с больше прежних 2 м — упор не успевал включиться,
+				# подвеска пробивалась в асфальт, и посадка читалась как удар.
 				var ray := PhysicsRayQueryParameters3D.create(c + Vector3(0.0, 0.6, 0.0),
-					c + Vector3(0.0, -2.0, 0.0), chassis.collision_mask, [chassis.get_rid()])
+					c + Vector3(0.0, -16.0, 0.0), chassis.collision_mask, [chassis.get_rid()])
 				ray.collide_with_areas = false
 				# без этого луч, начавшийся ВНУТРИ concave-сетки (кузов уже под гранью), ничего
 				# не отвечает, упор не срабатывает и машина уходит внутрь геометрии
@@ -519,7 +522,11 @@ func _drive(dt: float) -> void:
 			# путь до мягкого касания на полном потолке упора, (vy² − soft²)/(2·BUMP_A),
 			# дорос до запаса. До этого — свободное падение: подвеска гасит посадку сама,
 			# а глаз видит настоящий разгон вниз и твёрдый довод в последних дециметрах.
-			var d_need := (v.y * v.y - BUMP_SOFT * BUMP_SOFT) / (2.0 * BUMP_A)
+			# Тормозной путь — по НЕТТО-ускорению: толчок до BUMP_A вверх против
+			# гравитации даёт лишь BUMP_A − g вниз... вверх; прежнее деление на
+			# полный BUMP_A занижало путь на треть, упор включался поздно и
+			# подвеска пробивалась в асфальт на высоких падениях.
+			var d_need := (v.y * v.y - BUMP_SOFT * BUMP_SOFT) / (2.0 * (BUMP_A - GRAVITY))
 			var a := GRAVITY + (v.y * v.y - BUMP_SOFT * BUMP_SOFT) / (2.0 * maxf(worst, BUMP_GAP))
 			if d_need >= maxf(worst, BUMP_GAP) and a > GRAVITY:
 				# пружина — только когда кузов УШЁЛ под грань, иначе она выталкивала бы

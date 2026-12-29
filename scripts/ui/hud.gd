@@ -93,8 +93,6 @@ class Gauge extends Control:
 				HORIZONTAL_ALIGNMENT_CENTER, 140, 12, DIM)
 			draw_string(font, c + Vector2(-70, r * 0.22 + 63), "%d " % int(rpm) + I18n.t("ОБ/МИН"),
 				HORIZONTAL_ALIGNMENT_CENTER, 140, 11, Color(1, 1, 1, 0.6))
-			draw_string(font, c + Vector2(-70, r * 1.14), I18n.t("НИТРО"),
-				HORIZONTAL_ALIGNMENT_CENTER, 140, 11, Color(1, 1, 1, 0.35))
 
 var _car: CarRig
 var _gauge: Gauge
@@ -758,6 +756,10 @@ func _menu_cb() -> void: menu_requested.emit()
 # лишняя работа, которую игрок вправе отключить.
 func set_fps_visible(v: bool) -> void:
 	if _fps_label != null:
+		if v and not _fps_label.visible:
+			# Показали снова: окно считалось до скрытия и протухло за это время.
+			_fps_frames = 0
+			_fps_win_ms = -1
 		_fps_label.visible = v
 		# на паузе панель счётчика остаётся спрятанной, пока настройка не применена вне паузы
 		if _fps_panel != null: _fps_panel.visible = v and not _paused_ui
@@ -785,11 +787,17 @@ func _process(dt: float) -> void:
 		# Engine.time_scale, и в слоу-мо прежний EMA завышал кадры втрое.
 		# Закрытие по 30 кадрам — страховка для режимов, где 250 мс реального
 		# времени не настаивают и к моменту чтения счётчик молчал бы «— FPS»
-		if span >= 250 or _fps_frames >= 30:
+		if span > 1000:
+			# Окно устарело (пауза или скрытая метка): _process не шёл, и span
+			# включает мёртвое время — первый замер после паузы врал в разы.
+			# Начинаем окно заново с этого кадра вместо закрытия по мусору.
+			_fps_frames = 1
+			_fps_win_ms = now
+		elif span >= 250 or _fps_frames >= 30:
 			_fps_avg = _fps_frames * 1000.0 / maxf(float(span), 1.0)
 			_fps_frames = 0
 			_fps_win_ms = now
-			_fps_label.text = I18n.fmt("%3d FPS · %.1f мс", [int(round(_fps_avg)), 1000.0 / maxf(_fps_avg, 0.001)])
+			_fps_label.text = I18n.fmt("%3d FPS", [int(round(_fps_avg))])
 			_fps_label.modulate = OK if _fps_avg > 50.0 else (WARN if _fps_avg > 30.0 else BAD)
 	if _car == null or _car.chassis == null: return
 	var kmh := _car.speed_kmh()

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Car Crash Simulator — every dent is real</title>
-  <meta name="description" content="A free, open-source 3D crash sandbox on Godot 4.7. Dents crumple at the point of impact, a 10-second impact replay, photo mode, a garage with tuning and paint. Windows and Linux, one self-contained file per platform.">
+  <meta name="description" content="A free, open-source 3D crash sandbox on Godot 4.7. Dents crumple at the point of impact, a 10-second impact replay, photo mode, a garage with tuning and paint. Windows and Linux, game and launcher side by side.">
   <meta name="theme-color" content="#f3f1ec">
   <meta name="color-scheme" content="light">
   <meta property="og:title" content="Car Crash Simulator — every dent is real">
@@ -55,9 +55,9 @@
             </h1>
             <p class="lede reveal" data-i18n="hero_lede">Speed up, hit anything — and the body crumples right at the
             point of impact. Telemetry, a 10-second impact replay, photo mode and
-            a garage with tuning and paint, in one self-contained file per platform.</p>
+            a garage with tuning and paint, with the game and its launcher side by side in one archive.</p>
             <div class="cta-row reveal">
-              <a class="btn solid" href="#download" data-i18n="btn_dl">Download v0.1.2</a>
+              <a class="btn solid" href="#download" data-i18n="btn_dl">Download v0.1.6</a>
               <a class="btn line" href="https://github.com/lightcodegit/carcrashsimulator" target="_blank" rel="noopener" data-i18n="btn_src">Source on GitHub</a>
             </div>
           </div>
@@ -66,7 +66,7 @@
             <div class="spec-row"><span data-i18n="sp_render">Renderer</span><b data-i18n="sp_render_v">GL Compatibility</b></div>
             <div class="spec-row"><span data-i18n="sp_cars">Cars</span><b>5</b></div>
             <div class="spec-row"><span data-i18n="sp_maps">Maps</span><b>7</b></div>
-            <div class="spec-row"><span data-i18n="sp_build">Build</span><b data-i18n="sp_build_v">1 file per platform</b></div>
+            <div class="spec-row"><span data-i18n="sp_build">Build</span><b data-i18n="sp_build_v">game + launcher, one archive</b></div>
             <div class="spec-row"><span data-i18n="sp_price">Price</span><b data-i18n="sp_price_v">free, open source</b></div>
           </aside>
         </div>
@@ -77,7 +77,7 @@
       </div>
       <div class="tape" aria-hidden="true">
         <div class="tape-track" id="tape">
-          <span data-i18n="t1">vertex deformation</span><span data-i18n="t2">10-second impact replay</span><span data-i18n="t3">photo mode</span><span data-i18n="t4">garage &amp; paint</span><span data-i18n="t5">synth audio, no samples</span><span data-i18n="t6">gamepad rumble</span><span data-i18n="t7">5 cars</span><span data-i18n="t8">7 maps</span><span data-i18n="t9">rebindable controls</span>
+          <span data-i18n="t1">vertex deformation</span><span data-i18n="t2">10-second impact replay</span><span data-i18n="t3">photo mode</span><span data-i18n="t4">garage &amp; paint</span><span data-i18n="t5">synth audio, no samples</span><span data-i18n="t6">gamepad rumble</span><span data-i18n="t7">5 cars</span><span data-i18n="t8">7 maps</span><span data-i18n="t9">rebindable controls</span><span data-i18n="t10">car mods</span><span data-i18n="t11">launcher &amp; version manager</span>
         </div>
       </div>
     </section>
@@ -95,13 +95,13 @@
             <h3 class="mono" data-i18n="f1">Vertex deformation</h3>
             <p data-i18n="f1b">Vertices shift along the velocity-loss vector: head-on, side and rear impacts
             crumple their own panel. Dents accumulate, capped at 30% of the body height,
-            and clear on a restart.</p>
+            and clear on a restart. The crash log also names the impact zone — front, rear, side, roof or underbody — next to the speed.</p>
           </article>
           <article class="log-row reveal">
             <i class="mono idx">02</i>
             <h3 class="mono" data-i18n="f2">Impact replay</h3>
             <p data-i18n="f2b">The ring records 20 snapshots a second — chassis, wheels, nearby props and
-            every dent as an event list. The replay plays the recording verbatim; nothing is re-simulated.</p>
+            every dent as an event list. The replay plays the recording verbatim; nothing is re-simulated. Export the last 10 seconds to AVI straight from the replay bar.</p>
           </article>
           <article class="log-row reveal">
             <i class="mono idx">03</i>
@@ -126,6 +126,21 @@
             <h3 class="mono" data-i18n="f6">Full settings</h3>
             <p data-i18n="f6b">Image presets plus individual graphics options, slow-mo, two languages
             switchable on the fly, and rebindable controls — keyboard and gamepad stored separately.</p>
+          </article>
+          <article class="log-row reveal">
+            <i class="mono idx">07</i>
+            <h3 class="mono" data-i18n="f7">Records &amp; gallery</h3>
+            <p data-i18n="f7b">Lifetime totals plus per-map and per-car record tables — runs, best impact, top speed and the best lap, with a ghost car to chase on the circuit. Every screenshot is browsable in the menu gallery.</p>
+          </article>
+          <article class="log-row reveal">
+            <i class="mono idx">08</i>
+            <h3 class="mono" data-i18n="f8">Car mods</h3>
+            <p data-i18n="f8b">Drop a data-only pack into user://mods: a car on a shipped body with whitelisted physics overrides and an accent color. No scripts, no models, nothing arbitrary — reload from the MODS section.</p>
+          </article>
+          <article class="log-row reveal">
+            <i class="mono idx">09</i>
+            <h3 class="mono" data-i18n="f9">Launcher &amp; versions</h3>
+            <p data-i18n="f9b">A launcher ships beside the game and doubles as a version manager: download any GitHub release into its own data folder, install or remove versions, open the shared mods folder. The game still runs on its own.</p>
           </article>
         </div>
       </div>
@@ -213,7 +228,7 @@
           profiles and refuses a build that does not boot.</p>
         </header>
         <div class="stats">
-          <div class="stat reveal"><b class="display">68</b><span class="mono" data-i18n="s1l">automated checks</span></div>
+          <div class="stat reveal"><b class="display">80</b><span class="mono" data-i18n="s1l">automated checks</span></div>
           <div class="stat reveal"><b class="display">148</b><span class="mono" data-i18n="s2l">fps measured, full pipeline</span></div>
           <div class="stat reveal"><b class="display">5<span class="hot">/</span>7</b><span class="mono" data-i18n="s3l">cars / maps</span></div>
           <div class="stat reveal"><b class="display">2</b><span class="mono" data-i18n="s4l">platforms shipped by CI</span></div>
@@ -244,24 +259,24 @@
       <div class="wrap">
         <header class="sec-head reveal">
           <p class="mono sec-kicker" data-i18n="dl_kick">Section 05 — pickup</p>
-          <h2 class="display" data-i18n="dl_h2">Download v0.1.2.</h2>
+          <h2 class="display" data-i18n="dl_h2">Download v0.1.6.</h2>
         </header>
         <div class="dl">
           <a class="plate reveal" href="https://github.com/lightcodegit/carcrashsimulator/releases">
             <span class="tag mono" data-i18n="dl_win">Windows</span>
             <b class="mono" data-i18n="dl_file">ZIP archive from the latest release</b>
-            <span class="sub mono" data-i18n="dl_win_sub">x86_64 · Windows 10/11 · OpenGL 3.3 · ~38 MB</span>
+            <span class="sub mono" data-i18n="dl_win_sub">x86_64 · Windows 10/11 · OpenGL 3.3</span>
             <span class="dln mono" data-i18n="dl_go">Download ↓</span>
           </a>
           <a class="plate reveal" href="https://github.com/lightcodegit/carcrashsimulator/releases">
             <span class="tag mono" data-i18n="dl_linux">Linux</span>
             <b class="mono" data-i18n="dl_file">ZIP archive from the latest release</b>
-            <span class="sub mono" data-i18n="dl_linux_sub">x86_64 · glibc · X11 or Wayland · ~29 MB</span>
+            <span class="sub mono" data-i18n="dl_linux_sub">x86_64 · glibc · X11 or Wayland</span>
             <span class="dln mono" data-i18n="dl_go">Download ↓</span>
           </a>
         </div>
         <ul class="req reveal">
-          <li data-i18n="req1">The archive contains one self-contained file — game data is embedded into the executable.</li>
+          <li data-i18n="req1">The archive holds the game and the launcher side by side — each a single self-contained executable with its data embedded, so keep the two files in one folder.</li>
           <li data-i18n="req2">Windows 10/11 or a glibc Linux distribution; GPU with OpenGL 3.3 — integrated graphics is fine at the default preset.</li>
           <li data-i18n="req3">A gamepad is optional: vibration and full rebinding are supported.</li>
           <li data-i18n="req4">~110 MB of disk space.</li>
